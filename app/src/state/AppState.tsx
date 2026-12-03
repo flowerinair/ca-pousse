@@ -5,7 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { DailyWeather } from '../engine/types';
 import { getPosition, loadPref, savePref, type Position } from '../services/device';
-import { findDepartement, loadGrid, loadIndex, type HabitatGrid, type HabitatIndexEntry } from '../services/habitat';
+import { FLAG_IN_DEP, findDepartement, loadGridFor, loadIndex, type HabitatGrid, type HabitatIndexEntry } from '../services/habitat';
 import { fetchWeather, parisToday, snapToWeatherCell, type LatLon } from '../services/openMeteo';
 import { loadAreaWeather, type AreaWeather } from '../services/weatherGrid';
 
@@ -104,18 +104,23 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     loadIndex().then(setIndex);
   }, []);
 
-  // Habitat grid of the département containing the focus point.
+  // Habitat grid of the département containing the focus point (a neighbour's box may overlap).
   const dep = target && index.length ? findDepartement(index, target.lat, target.lon) : undefined;
+  const inCurrentGrid = (() => {
+    if (!grid || !target) return false;
+    const i = grid.indexOf(target.lat, target.lon);
+    return i >= 0 && (grid.flags[i] & FLAG_IN_DEP) !== 0;
+  })();
+  const gridKey = dep && !inCurrentGrid ? `${dep.id}:${targetKey}` : null;
   useEffect(() => {
-    if (!dep) return;
-    if (grid?.meta.departement === dep.departement) return;
+    if (!gridKey || !target) return;
     let cancelled = false;
     setGridStatus('loading');
-    loadGrid(dep.id)
+    loadGridFor(index, target.lat, target.lon)
       .then((g) => {
         if (cancelled) return;
-        setGrid(g);
-        setGridStatus('ready');
+        if (g && g !== grid) setGrid(g);
+        setGridStatus(g ? 'ready' : 'error');
       })
       .catch((e) => {
         if (cancelled) return;
@@ -126,7 +131,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dep?.id]);
+  }, [gridKey]);
 
   // Weather for the whole grid area.
   useEffect(() => {

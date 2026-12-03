@@ -1,0 +1,71 @@
+name: Calibrer le score
+# Observations GBIF + météo Open-Meteo (archives) → score de l'appli → MODEL_REPORT.md et calibration.json
+on:
+  workflow_dispatch:
+    inputs:
+      reuse_run:
+        description: "Numéro d'une exécution précédente dont on réutilise les observations (vide = nouvelles observations)"
+        required: false
+        default: ''
+      per_species:
+        description: 'Observations par espèce'
+        default: '150'
+      background:
+        description: "Observations d'autres champignons (fond)"
+        default: '1500'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fetch:
+    if: ${{ inputs.reuse_run == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults: { run: { working-directory: pipeline } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install requests numpy
+      - run: python -m champi_pipeline.calibrate_fetch --out out/calib --per-species ${{ inputs.per_species }} --background ${{ inputs.background }}
+      - uses: actions/upload-artifact@v4
+        with: { name: calib-obs, path: pipeline/out/calib/, retention-days: 30 }
+
+  fit:
+    needs: fetch
+    if: ${{ always() && (needs.fetch.result == 'success' || inputs.reuse_run != '') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          name: calib-obs
+          path: calib
+          run-id: ${{ inputs.reuse_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Données d'habitat
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p habitat
+          gh release download habitat-data --repo ${{ github.repository }} --dir habitat --pattern '*'
+          node app/scripts/habitat-index.js habitat
+      - name: Score de l'appli pour chaque observation
+        working-directory: app
+        run: node --no-warnings --import ./scripts/ts-register.mjs scripts/calib-score.ts ../calib/obs.jsonl ../habitat ../calib/scored.jsonl
+      - name: Évaluation et calibration
+        working-directory: pipeline
+        run: python -m champi_pipeline.calibrate_fit ../calib/scored.jsonl --stats ../calib/fetch_stats.json --report ../calib/MODEL_REPORT.md --calibration ../calib/calibration.json
+      - run: cat calib/MODEL_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calib-report
+          path: |
+            calib/MODEL_REPORT.md
+            calib/calibration.json
+            calib/fetch_stats.json
+            calib/scored.jsonl

@@ -43,10 +43,10 @@ export class HabitatGrid {
   readonly aspect: Uint8Array;
   readonly flags: Uint8Array;
 
-  constructor(
-    readonly meta: HabitatMeta,
-    buf: ArrayBuffer,
-  ) {
+  readonly meta: HabitatMeta;
+
+  constructor(meta: HabitatMeta, buf: ArrayBuffer) {
+    this.meta = meta;
     const n = meta.width * meta.height;
     if (buf.byteLength !== n * 7) throw new Error(`Fichier d'habitat invalide (${buf.byteLength} octets, attendu ${n * 7})`);
     let o = 0;
@@ -167,13 +167,41 @@ export function loadIndex(fetchImpl: typeof fetch = fetch): Promise<HabitatIndex
   return indexCache;
 }
 
-/** The département whose grid contains the point (first match). */
-export function findDepartement(index: HabitatIndexEntry[], lat: number, lon: number): HabitatIndexEntry | undefined {
-  return index.find((d) => {
+/** Départements whose grid box contains the point, closest box centre first. */
+export function findDepartements(index: HabitatIndexEntry[], lat: number, lon: number): HabitatIndexEntry[] {
+  const dist = (d: HabitatIndexEntry) => {
     const lons = d.corners.map((c) => c[0]);
     const lats = d.corners.map((c) => c[1]);
-    return lon >= Math.min(...lons) && lon <= Math.max(...lons) && lat >= Math.min(...lats) && lat <= Math.max(...lats);
-  });
+    const cx = (Math.min(...lons) + Math.max(...lons)) / 2;
+    const cy = (Math.min(...lats) + Math.max(...lats)) / 2;
+    return ((cx - lon) * Math.cos((lat * Math.PI) / 180)) ** 2 + (cy - lat) ** 2;
+  };
+  return index
+    .filter((d) => {
+      const lons = d.corners.map((c) => c[0]);
+      const lats = d.corners.map((c) => c[1]);
+      return lon >= Math.min(...lons) && lon <= Math.max(...lons) && lat >= Math.min(...lats) && lat <= Math.max(...lats);
+    })
+    .sort((a, b) => dist(a) - dist(b));
+}
+
+/** The département whose grid contains the point (closest box centre). */
+export function findDepartement(index: HabitatIndexEntry[], lat: number, lon: number): HabitatIndexEntry | undefined {
+  return findDepartements(index, lat, lon)[0];
+}
+
+/** Loads the grid that really covers the point (cell inside the département), trying neighbours. */
+export async function loadGridFor(index: HabitatIndexEntry[], lat: number, lon: number, fetchImpl: typeof fetch = fetch): Promise<HabitatGrid | null> {
+  const candidates = findDepartements(index, lat, lon);
+  let fallback: HabitatGrid | null = null;
+  for (const d of candidates) {
+    const g = await loadGrid(d.id, fetchImpl).catch(() => null);
+    if (!g) continue;
+    const i = g.indexOf(lat, lon);
+    if (i >= 0 && g.flags[i] & FLAG_IN_DEP) return g;
+    fallback ??= g;
+  }
+  return fallback;
 }
 
 const gridCache = new Map<string, Promise<HabitatGrid>>();
