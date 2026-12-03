@@ -137,6 +137,11 @@ describe('habitat', () => {
     const lactaire = SPECIES.find((s) => s.id === 'lactarius_deliciosus')!;
     expect(habitatFactor(lactaire, cell).value).toBeGreaterThan(habitatFactor(trompette, cell).value);
   });
+  it('mixed broadleaves are « moyennement favorables » for chanterelle en tube, not « absent »', () => {
+    const r = habitatFactor(tube, { ...goodHabitat, arbres: { feuillus_mixtes: 1 } });
+    expect(r.reasons[0]).toMatchObject({ kind: 'info' });
+    expect(r.reasons[0].text).toMatch(/moyennement favorables/);
+  });
   it('unknown trees stay neutral and say so', () => {
     const r = habitatFactor(edulis, { ...goodHabitat, arbres: {} });
     expect(r.value).toBeCloseTo(0.5, 1);

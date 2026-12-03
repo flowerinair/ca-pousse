@@ -1,4 +1,4 @@
-import type { Feature, Polygon } from 'geojson';
+import type { Feature, FeatureCollection, LineString, Point, Polygon } from 'geojson';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef } from 'react';
@@ -20,8 +20,8 @@ const STYLE: maplibregl.StyleSpecification = {
 if (typeof document !== 'undefined') maplibregl.setWorkerUrl(new URL('maplibre-gl-worker.mjs', document.baseURI).href);
 
 const FRANCE_CENTER: [number, number] = [2.5, 46.5];
+const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-/** Square outline of the ~3 km weather cell around the selected point. */
 function cellPolygon(lat: number, lon: number, half = 0.015): Feature<Polygon> {
   return {
     type: 'Feature',
@@ -33,37 +33,96 @@ function cellPolygon(lat: number, lon: number, half = 0.015): Feature<Polygon> {
   };
 }
 
-export default function MapView({ point, onSelect, height = 320 }: MapViewProps) {
+export default function MapView({ point, onSelect, height = 320, overlay, markers, track, center, showWeatherCell = false }: MapViewProps) {
   const container = useRef<HTMLDivElement | null>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const marker = useRef<maplibregl.Marker | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const ready = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     if (!container.current) return;
-    const m = new maplibregl.Map({ container: container.current, style: STYLE, center: FRANCE_CENTER, zoom: 5, attributionControl: { compact: true } });
+    const m = new maplibregl.Map({ container: container.current, style: STYLE, center: FRANCE_CENTER, zoom: 5, attributionControl: { compact: true }, maxZoom: 17 });
     m.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
+    m.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
     m.on('click', (e) => onSelectRef.current?.({ lat: e.lngLat.lat, lon: e.lngLat.lng }));
-    m.on('load', () => {
-      m.addSource('cell', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      m.addLayer({ id: 'cell-fill', type: 'fill', source: 'cell', paint: { 'fill-color': '#2e7d32', 'fill-opacity': 0.12 } });
-      m.addLayer({ id: 'cell-line', type: 'line', source: 'cell', paint: { 'line-color': '#1b5e20', 'line-width': 2 } });
-    });
+    ready.current = new Promise((resolve) =>
+      m.on('load', () => {
+        m.addSource('cell', { type: 'geojson', data: EMPTY });
+        m.addLayer({ id: 'cell-line', type: 'line', source: 'cell', paint: { 'line-color': '#1b5e20', 'line-width': 2, 'line-dasharray': [2, 2] } });
+        m.addSource('track', { type: 'geojson', data: EMPTY });
+        m.addLayer({ id: 'track', type: 'line', source: 'track', paint: { 'line-color': '#6a1b9a', 'line-width': 4 } });
+        m.addSource('markers', { type: 'geojson', data: EMPTY });
+        m.addLayer({
+          id: 'markers',
+          type: 'circle',
+          source: 'markers',
+          paint: { 'circle-radius': 11, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 },
+        });
+        resolve();
+      }),
+    );
     map.current = m;
     return () => m.remove();
   }, []);
 
+  // Score overlay (an image stretched on the habitat grid corners).
   useEffect(() => {
     const m = map.current;
-    if (!m || !point) return;
-    if (!marker.current) marker.current = new maplibregl.Marker({ color: '#c62828' });
-    marker.current.setLngLat([point.lon, point.lat]).addTo(m);
-    const update = () => (m.getSource('cell') as maplibregl.GeoJSONSource | undefined)?.setData(cellPolygon(point.lat, point.lon));
-    if (m.isStyleLoaded()) update();
-    else m.once('load', update);
-    if (m.getZoom() < 11) m.flyTo({ center: [point.lon, point.lat], zoom: 12 });
-  }, [point]);
+    if (!m) return;
+    ready.current?.then(() => {
+      const src = m.getSource('score') as maplibregl.ImageSource | undefined;
+      if (!overlay) {
+        if (m.getLayer('score')) m.removeLayer('score');
+        if (src) m.removeSource('score');
+        return;
+      }
+      const coords = overlay.corners as [[number, number], [number, number], [number, number], [number, number]];
+      if (src) src.updateImage({ url: overlay.url, coordinates: coords });
+      else {
+        m.addSource('score', { type: 'image', url: overlay.url, coordinates: coords });
+        m.addLayer({ id: 'score', type: 'raster', source: 'score', paint: { 'raster-opacity': 0.72, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, 'cell-line');
+      }
+    });
+  }, [overlay]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    ready.current?.then(() => {
+      const fc: FeatureCollection<Point> = {
+        type: 'FeatureCollection',
+        features: (markers ?? []).map((mk) => ({ type: 'Feature', properties: { label: mk.label, color: mk.color ?? '#1565c0' }, geometry: { type: 'Point', coordinates: [mk.lon, mk.lat] } })),
+      };
+      (m.getSource('markers') as maplibregl.GeoJSONSource).setData(fc);
+    });
+  }, [markers]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    ready.current?.then(() => {
+      const line: Feature<LineString> = { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: (track ?? []).map((p) => [p.lon, p.lat]) } };
+      (m.getSource('track') as maplibregl.GeoJSONSource).setData(track && track.length > 1 ? line : EMPTY);
+    });
+  }, [track]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    if (point) {
+      if (!marker.current) marker.current = new maplibregl.Marker({ color: '#c62828' });
+      marker.current.setLngLat([point.lon, point.lat]).addTo(m);
+    } else marker.current?.remove();
+    ready.current?.then(() => (m.getSource('cell') as maplibregl.GeoJSONSource).setData(point && showWeatherCell ? cellPolygon(point.lat, point.lon) : EMPTY));
+  }, [point, showWeatherCell]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !center) return;
+    m.flyTo({ center: [center.lon, center.lat], zoom: Math.max(m.getZoom(), 12) });
+  }, [center?.lat, center?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div ref={container} style={{ width: '100%', height, borderRadius: 16, overflow: 'hidden' }} data-testid="map" />;
 }

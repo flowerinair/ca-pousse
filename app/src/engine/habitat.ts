@@ -35,10 +35,12 @@ export function habitatFactor(sp: Species, cell: HabitatCell): FactorResult {
   } else {
     const total = entries.reduce((s, [, share]) => s + share, 0);
     trees = entries.reduce((s, [code, share]) => s + share * (sp.arbres[code] ?? 0), 0) / total;
-    const best = entries
-      .filter(([code]) => (sp.arbres[code] ?? 0) >= 0.6)
-      .sort((a, b) => b[1] * (sp.arbres[b[0]] ?? 0) - a[1] * (sp.arbres[a[0]] ?? 0))[0];
-    if (best) reasons.push({ kind: 'plus', text: TREE_LABELS[best[0]] ?? best[0], weight: 7 });
+    const ranked = [...entries].sort((a, b) => b[1] * (sp.arbres[b[0]] ?? 0) - a[1] * (sp.arbres[a[0]] ?? 0));
+    const best = ranked[0];
+    const w = sp.arbres[best[0]] ?? 0;
+    const label = TREE_LABELS[best[0]] ?? best[0];
+    if (w >= 0.6) reasons.push({ kind: 'plus', text: label, weight: 7 });
+    else if (w >= 0.3) reasons.push({ kind: 'info', text: `${label} : arbres moyennement favorables`, weight: 6 });
     else reasons.push({ kind: 'moins', text: 'Pas d’arbres associés à cette espèce', weight: 9 });
   }
   if (cell.lisiere && (sp.arbres.lisiere ?? 0) > 0) {
