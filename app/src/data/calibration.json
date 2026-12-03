@@ -1,6 +1,20 @@
 {
  "version": 1,
+ "date": "2026-12-03",
  "adopted": false,
- "exponents": { "habitat": 1, "saison": 1, "meteo": 1 },
- "note": "Remplacé par le résultat du workflow « Calibrer le score » (voir docs/MODEL_REPORT.md)."
+ "exponents": {
+  "habitat": 1,
+  "saison": 1,
+  "meteo": 1
+ },
+ "fitted": {
+  "habitat": 0.288,
+  "saison": 0.503,
+  "meteo": 0.291
+ },
+ "cvAuc": {
+  "rule": 0.784,
+  "calibrated": 0.783
+ },
+ "note": "Résultat du workflow « Calibrer le score » — voir docs/MODEL_REPORT.md. Exposants à 1 : la recalibration ne classe pas mieux."
 }
