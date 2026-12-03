@@ -53,7 +53,7 @@ export default function JournalStats({ finds, onShowOnMap }: { finds: Find[]; on
         <Text style={ui.text}>Mes saisons</Text>
         {seasons(likes).map((s) => (
           <Text key={s.year} style={ui.muted}>
-            {s.year} : {s.count} sortie{s.count > 1 ? 's' : ''}, du {frenchDate(s.first)} au {frenchDate(s.last)}
+            {s.year} : {s.count} sortie{s.count > 1 ? 's' : ''}, {s.first === s.last ? `le ${frenchDate(s.first)}` : `du ${frenchDate(s.first)} au ${frenchDate(s.last)}`}
           </Text>
         ))}
       </View>

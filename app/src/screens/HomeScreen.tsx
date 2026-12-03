@@ -18,7 +18,7 @@ function GroupCard({ groupId, week, onOpenMap, finds }: { groupId: string; week:
   const group = groupById(groupId)!;
   if (week.length === 0) return null;
   const r = week[Math.min(day, week.length - 1)];
-  const learned = learningSentence(finds, groupId, app.pointWeather, r.date);
+  const learned = r.score < 30 ? null : learningSentence(finds, groupId, app.pointWeather, r.date);
   return (
     <View style={ui.card} testID={`card-${groupId}`}>
       <Text style={{ fontSize: 21, fontWeight: '800', color: C.ink }}>{summarySentence(group, week, app.today)}</Text>

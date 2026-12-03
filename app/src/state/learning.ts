@@ -29,7 +29,10 @@ export function learningSentence(finds: Find[], groupId: string, weather: DailyW
   if (!weather) return null;
   const current = signatureAt(weather, date);
   if (!current) return null;
-  return outingSentence(closestOuting(current, outingsFrom(finds, groupId)));
+  // An outing a few days ago is not a "memory" to compare with.
+  const t = Date.parse(date);
+  const past = outingsFrom(finds, groupId).filter((o) => Math.abs(Date.parse(o.date) - t) > 3 * 86_400_000);
+  return outingSentence(closestOuting(current, past));
 }
 
 export interface Coin {
