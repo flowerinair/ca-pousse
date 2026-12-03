@@ -5,6 +5,7 @@
  *  - season per (altitude/50 m, latitude/0.1°)
  *  - weather per weather cell
  */
+import { combine } from './calibration';
 import { habitatFactor } from './habitat';
 import { seasonFactor } from './season';
 import type { DailyWeather, HabitatCell, Species } from './types';
@@ -107,7 +108,7 @@ export function scoreGrid({ grid, species, date, weather, weatherIndex, window }
       const w = weatherFactors(wIdxRow[col]);
       let best = 0;
       for (let k = 0; k < species.length; k++) {
-        const v = h[k] * s[k] * (w ? w[k] : 0);
+        const v = w ? combine(h[k], s[k], w[k]) : 0;
         if (v > best) best = v;
       }
       out[i] = Math.round(100 * best);

@@ -1,3 +1,4 @@
+import { combine } from './calibration';
 import { habitatFactor } from './habitat';
 import { seasonFactor } from './season';
 import type { Confidence, DailyWeather, HabitatCell, Reason, ScoreResult, Species, SpeciesGroup } from './types';
@@ -50,7 +51,7 @@ export function scoreSpecies(input: ScoreInput): ScoreResult {
   const ind = computeIndicators(weather, i, species.meteo.pluieDeclencheurMm);
   const w = weatherFactor(species, ind);
 
-  const score = Math.round(100 * h.value * s.value * w.value);
+  const score = Math.round(100 * combine(h.value, s.value, w.value));
   const habitatKnown = Object.keys(habitat.arbres).length > 0;
   return {
     speciesId: species.id,

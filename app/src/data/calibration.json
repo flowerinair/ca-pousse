@@ -1,0 +1,6 @@
+{
+ "version": 1,
+ "adopted": false,
+ "exponents": { "habitat": 1, "saison": 1, "meteo": 1 },
+ "note": "Remplacé par le résultat du workflow « Calibrer le score » (voir docs/MODEL_REPORT.md)."
+}

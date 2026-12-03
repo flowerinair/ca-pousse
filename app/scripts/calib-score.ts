@@ -6,11 +6,11 @@
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { habitatFactor } from '../src/engine/habitat.ts';
-import { seasonFactor } from '../src/engine/season.ts';
-import type { DailyWeather, HabitatCell, Species } from '../src/engine/types.ts';
-import { computeIndicators, weatherFactor } from '../src/engine/weather.ts';
-import { FLAG_IN_DEP, HabitatGrid, findDepartements, type HabitatIndexEntry } from '../src/services/habitat.ts';
+import { habitatFactor } from '../src/engine/habitat';
+import { seasonFactor } from '../src/engine/season';
+import type { DailyWeather, HabitatCell, Species } from '../src/engine/types';
+import { computeIndicators, weatherFactor } from '../src/engine/weather';
+import { FLAG_IN_DEP, HabitatGrid, findDepartements, type HabitatIndexEntry } from '../src/services/habitat';
 
 const [obsPath, habDir, outPath] = process.argv.slice(2);
 const species: Species[] = JSON.parse(readFileSync(new URL('../src/data/species.json', import.meta.url), 'utf8')).especes;

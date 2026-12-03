@@ -26,6 +26,11 @@ export function validateSpeciesFile(f: SpeciesFile): void {
   }
 }
 
+import calibration from './calibration.json';
+import { setCalibration } from '../engine/calibration';
+
+setCalibration(calibration.adopted ? calibration.exponents : null);
+
 export const speciesFile = raw as unknown as SpeciesFile;
 validateSpeciesFile(speciesFile);
 
