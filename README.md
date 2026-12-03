@@ -4,18 +4,23 @@ Appli web installable (iPhone et Android) qui estime où et quand les champignon
 
 > ⚠️ L'appli ne dit jamais qu'un champignon est comestible et ne fait pas d'identification. Le score est une estimation, pas une garantie.
 
-## État : phase 0 (fondations)
-- ✅ Moteur de score en TypeScript (Habitat × Saison × Météo) avec raisons lisibles et niveau de confiance — `app/src/engine/`
-- ✅ Fiches et paramètres des 12 espèces dans un JSON modifiable — `app/src/data/species.json` (**brouillon, à faire relire par un mycologue**)
-- ✅ Météo réelle de la zone choisie via Open-Meteo (30 jours passés + 8 jours de prévision, cache 3 h) — `app/src/services/openMeteo.ts`
-- ✅ Écran « Ça pousse ? » : choix de l'espèce, score du jour, barres J → J+7, « Pourquoi ce score ? », carte IGN où l'on touche pour choisir une zone
-- ✅ Pipeline Python (début) : essences BD Forêt → codes d'arbres, pente/exposition, calcaire/siliceux, vérification des sources — `pipeline/`
-- ⏳ Carte d'habitat (forêts, sol, altitude) : phase 1. En attendant, l'habitat est « inconnu » et le score plafonne à 50.
+## État : phase 1 (MVP) en ligne — https://flowerinair.github.io/ca-pousse/
+- **Accueil « Ça pousse ? »** : pour chaque espèce favorite, indice 0–100 des forêts à moins de 5 km, aujourd'hui → J+7, phrase simple, raisons, confiance.
+- **Carte** par espèce, curseur de date, zones de 100 m colorées en 5 classes, fond IGN ; toucher une zone → « Pourquoi ce score ? ».
+- **Meilleurs coins** à moins de 2 à 40 km, triés par score puis distance, boutons Google Maps / Plans / Waze.
+- **Carnet** privé et chiffré sur le téléphone, enregistrement en 2 touches même sans réseau ; la météo des 30 jours précédents est rattachée au retour du réseau ; export en fichier.
+- **Fiches espèces** avec confusions dangereuses et message de sécurité (**brouillon à faire relire par un mycologue**).
+- **Sécurité** : position de la voiture, boussole « retour à la voiture », trace GPS (écran allumé), coordonnées en grand, appel 112, rappel chasse.
+- **Hors-ligne** : l'appli s'ouvre sans réseau (service worker), avec la dernière météo et les zones de carte déjà vues.
+- Données d'habitat : grille 100 m par département (BD Forêt V2, Masque Forêt 2021-2023, RGE ALTI, BRGM), calculée par GitHub Actions (`Calculer l'habitat`) et publiée avec l'appli.
+- Limites connues : modèle pas encore calibré (phase 2) ; trace GPS limitée à l'écran allumé sur iPhone (appli web) ; pH du sol non utilisé.
 
 ## Structure
 ```
 app/        appli Expo (React Native Web) + TypeScript
-  App.tsx               écran principal
+  App.tsx               navigation (6 onglets)
+  src/screens/          écrans
+  src/state/            état partagé, calcul des scores de la carte
   src/engine/           moteur de score (pur TypeScript, testé)
   src/data/species.json paramètres et fiches des espèces
   src/services/         Open-Meteo
