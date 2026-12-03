@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
+import { deleteReceivedCoin, listReceivedCoins, type ReceivedCoin } from '../services/backup';
+import ShareCoin from './ShareCoin';
 import { Button } from '../components/common';
 import { GROUPS, groupById } from '../data/species';
 import { bestPeriod, byMonth, seasons, typicalConditions } from '../engine/stats';
@@ -8,8 +11,26 @@ import { coinsFrom, findLikes } from '../state/learning';
 import { C, ui } from '../ui/theme';
 
 /** « Mes coins » and « Mes statistiques », computed on the phone from my journal. */
-export default function JournalStats({ finds, onShowOnMap }: { finds: Find[]; onShowOnMap: (lat: number, lon: number) => void }) {
-  if (finds.length === 0) return null;
+export default function JournalStats({ finds, onShowOnMap, version = 0 }: { finds: Find[]; onShowOnMap: (lat: number, lon: number) => void; version?: number }) {
+  const [sharing, setSharing] = useState<string | null>(null);
+  const [received, setReceived] = useState<ReceivedCoin[]>([]);
+  useEffect(() => {
+    listReceivedCoins().then(setReceived).catch(() => setReceived([]));
+  }, [version]);
+  const receivedBlock = received.length > 0 && (
+    <>
+      <Text style={ui.h2}>Coins partagés avec moi</Text>
+      {received.map((c) => (
+        <View key={c.id} style={ui.card}>
+          <Text style={{ fontSize: 18, fontWeight: '700', color: C.ink }}>{c.groups.map((g) => groupById(g)?.nom ?? g).join(', ')}</Text>
+          {!!c.note && <Text style={ui.text}>« {c.note} »</Text>}
+          <Button title="Voir sur la carte" ghost onPress={() => onShowOnMap(c.lat, c.lon)} />
+          <Button title="Retirer" ghost onPress={() => deleteReceivedCoin(c.id).then(() => listReceivedCoins().then(setReceived))} />
+        </View>
+      ))}
+    </>
+  );
+  if (finds.length === 0) return receivedBlock || null;
   const likes = findLikes(finds);
   const coins = coinsFrom(finds).slice(0, 10);
   const months = byMonth(likes);
@@ -29,8 +50,14 @@ export default function JournalStats({ finds, onShowOnMap }: { finds: Find[]; on
             {c.finds.length} sortie{c.finds.length > 1 ? 's' : ''}, dernière le {frenchDate(c.last)}
           </Text>
           <Button title="Voir sur la carte" ghost onPress={() => onShowOnMap(c.lat, c.lon)} />
+          {sharing === `${c.lat},${c.lon}` ? (
+            <ShareCoin coin={{ lat: c.lat, lon: c.lon, groups: c.groups }} onClose={() => setSharing(null)} />
+          ) : (
+            <Button title="🔗 Partager ce coin" ghost onPress={() => setSharing(`${c.lat},${c.lon}`)} testID={`share-${k}`} />
+          )}
         </View>
       ))}
+      {receivedBlock}
 
       <Text style={ui.h2}>Mes statistiques</Text>
       <View style={ui.card} accessibilityLabel="Trouvailles par mois">

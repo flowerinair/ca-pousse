@@ -8,6 +8,7 @@ import { attachPendingWeather, deleteFind, exportJson, listFinds, newId, resizeP
 import { parisToday } from '../services/openMeteo';
 import { useApp } from '../state/AppState';
 import { C, dayLong, ui } from '../ui/theme';
+import Backup from './Backup';
 import JournalStats from './JournalStats';
 
 const QUANTITIES: Find['quantity'][] = ['quelques', 'un panier', 'beaucoup'];
@@ -25,6 +26,7 @@ export default function JournalScreen({ onShowOnMap }: { onShowOnMap: (lat: numb
   const [posError, setPosError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [version, setVersion] = useState(0);
 
   const refresh = useCallback(() => listFinds().then(setFinds).catch(() => setFinds([])), []);
   useEffect(() => {
@@ -103,7 +105,7 @@ export default function JournalScreen({ onShowOnMap }: { onShowOnMap: (lat: numb
       {saved && <Text style={{ color: C.greenDark, fontSize: 17, fontWeight: '700' }}>{saved}</Text>}
       <Text style={ui.small}>Privé : vos trouvailles restent chiffrées sur ce téléphone. Rien n’est envoyé.</Text>
       {finds.length === 0 && <Text style={ui.text}>Aucune trouvaille pour l’instant.</Text>}
-      <JournalStats finds={finds} onShowOnMap={onShowOnMap} />
+      <JournalStats finds={finds} onShowOnMap={onShowOnMap} version={version} />
       {finds.length > 0 && <Text style={ui.h2}>Mes trouvailles</Text>}
       {finds.map((f) => (
         <View key={f.id} style={ui.card}>
@@ -130,7 +132,8 @@ export default function JournalScreen({ onShowOnMap }: { onShowOnMap: (lat: numb
           )}
         </View>
       ))}
-      {finds.length > 0 && <Button title="⬇️ Exporter mon carnet (fichier)" ghost onPress={doExport} />}
+      {finds.length > 0 && <Button title="⬇️ Exporter mon carnet (fichier lisible)" ghost onPress={doExport} />}
+      <Backup onRestored={() => (refresh(), setVersion((v) => v + 1))} />
     </View>
   );
 }

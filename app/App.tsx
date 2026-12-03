@@ -7,6 +7,8 @@ import HomeScreen from './src/screens/HomeScreen';
 import JournalScreen from './src/screens/JournalScreen';
 import MapScreen from './src/screens/MapScreen';
 import Onboarding from './src/screens/Onboarding';
+import ReceiveCoin from './src/screens/ReceiveCoin';
+import { sealedFromLink } from './src/services/vault';
 import SafetyScreen from './src/screens/SafetyScreen';
 import SpeciesScreen from './src/screens/SpeciesScreen';
 import SpotsScreen from './src/screens/SpotsScreen';
@@ -27,6 +29,7 @@ function Shell() {
   const [tab, setTab] = useState<Tab>('home');
   const [mapDay, setMapDay] = useState(0);
   const scroll = useRef<ScrollViewInstance>(null);
+  const [incoming, setIncoming] = useState<string | null>(() => (typeof location !== 'undefined' ? sealedFromLink(location.href) : null));
 
   useEffect(() => {
     requestPersistence();
@@ -34,6 +37,23 @@ function Shell() {
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
   }, [tab]);
+
+  if (incoming)
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: C.bg }}>
+        <ReceiveCoin
+          sealed={incoming}
+          onDone={(coin) => {
+            history.replaceState(null, '', location.pathname + location.search);
+            setIncoming(null);
+            if (coin) {
+              app.setFocus({ lat: coin.lat, lon: coin.lon });
+              setTab('map');
+            }
+          }}
+        />
+      </ScrollView>
+    );
 
   if (!app.onboarded)
     return (
