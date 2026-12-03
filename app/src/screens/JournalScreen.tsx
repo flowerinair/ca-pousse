@@ -8,6 +8,7 @@ import { attachPendingWeather, deleteFind, exportJson, listFinds, newId, resizeP
 import { parisToday } from '../services/openMeteo';
 import { useApp } from '../state/AppState';
 import { C, dayLong, ui } from '../ui/theme';
+import JournalStats from './JournalStats';
 
 const QUANTITIES: Find['quantity'][] = ['quelques', 'un panier', 'beaucoup'];
 
@@ -16,7 +17,7 @@ function rain(f: Find, days: number): number | null {
   return Math.round(f.weather.slice(-days).reduce((s, d) => s + (d.precipMm ?? 0), 0));
 }
 
-export default function JournalScreen() {
+export default function JournalScreen({ onShowOnMap }: { onShowOnMap: (lat: number, lon: number) => void }) {
   const app = useApp();
   const [finds, setFinds] = useState<Find[]>([]);
   const [draft, setDraft] = useState<Find | null>(null);
@@ -102,6 +103,8 @@ export default function JournalScreen() {
       {saved && <Text style={{ color: C.greenDark, fontSize: 17, fontWeight: '700' }}>{saved}</Text>}
       <Text style={ui.small}>Privé : vos trouvailles restent chiffrées sur ce téléphone. Rien n’est envoyé.</Text>
       {finds.length === 0 && <Text style={ui.text}>Aucune trouvaille pour l’instant.</Text>}
+      <JournalStats finds={finds} onShowOnMap={onShowOnMap} />
+      {finds.length > 0 && <Text style={ui.h2}>Mes trouvailles</Text>}
       {finds.map((f) => (
         <View key={f.id} style={ui.card}>
           <Text style={{ fontSize: 18, fontWeight: '700', color: C.ink }}>

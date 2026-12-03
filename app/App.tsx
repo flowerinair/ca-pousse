@@ -63,7 +63,14 @@ function Shell() {
             }}
           />
         )}
-        {tab === 'journal' && <JournalScreen />}
+        {tab === 'journal' && (
+          <JournalScreen
+            onShowOnMap={(lat, lon) => {
+              app.setFocus({ lat, lon });
+              setTab('map');
+            }}
+          />
+        )}
         {tab === 'species' && <SpeciesScreen />}
         {tab === 'safety' && <SafetyScreen />}
       </ScrollView>
