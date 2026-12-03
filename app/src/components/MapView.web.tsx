@@ -31,7 +31,7 @@ function cellPolygon(lat: number, lon: number, half = 0.015): Feature<Polygon> {
   };
 }
 
-export default function MapView({ point, onSelect, height = 320, overlay, markers, track, center, showWeatherCell = false }: MapViewProps) {
+export default function MapView({ point, onSelect, height = 320, overlay, markers, track, center, showWeatherCell = false, rules }: MapViewProps) {
   const container = useRef<HTMLDivElement | null>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const marker = useRef<maplibregl.Marker | null>(null);
@@ -49,6 +49,13 @@ export default function MapView({ point, onSelect, height = 320, overlay, marker
       m.on('load', () => {
         m.addSource('cell', { type: 'geojson', data: EMPTY });
         m.addLayer({ id: 'cell-line', type: 'line', source: 'cell', paint: { 'line-color': '#1b5e20', 'line-width': 2, 'line-dasharray': [2, 2] } });
+        m.addSource('rules', { type: 'geojson', data: EMPTY });
+        m.addLayer({
+          id: 'rules',
+          type: 'line',
+          source: 'rules',
+          paint: { 'line-color': ['match', ['get', 'kind'], 'protection', '#c62828', '#1565c0'], 'line-width': 2.5, 'line-dasharray': [3, 2] },
+        });
         m.addSource('track', { type: 'geojson', data: EMPTY });
         m.addLayer({ id: 'track', type: 'line', source: 'track', paint: { 'line-color': '#6a1b9a', 'line-width': 4 } });
         m.addSource('markers', { type: 'geojson', data: EMPTY });
@@ -84,6 +91,12 @@ export default function MapView({ point, onSelect, height = 320, overlay, marker
       }
     });
   }, [overlay]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    ready.current?.then(() => (m.getSource('rules') as maplibregl.GeoJSONSource).setData(rules ?? EMPTY));
+  }, [rules]);
 
   useEffect(() => {
     const m = map.current;

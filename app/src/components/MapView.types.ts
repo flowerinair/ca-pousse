@@ -12,7 +12,11 @@ export interface MapMarker extends LatLon {
   color?: string;
 }
 
+import type { FeatureCollection } from 'geojson';
+
 export interface MapViewProps {
+  /** outlines of public forests / protected areas (property kind) */
+  rules?: FeatureCollection | null;
   point: LatLon | null;
   onSelect?: (p: LatLon) => void;
   height?: number;
