@@ -16,6 +16,12 @@ jobs:
       - run: npm test
       - run: npm run build:web
         env: { EXPO_BASE_URL: '/${{ github.event.repository.name }}' }
+      - name: Ajouter les données d'habitat
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p dist/data/habitat
+          gh release download habitat-data --repo ${{ github.repository }} --dir dist/data/habitat --pattern '*' || echo "pas encore de données"
+          node -e "const fs=require('fs');const d='dist/data/habitat';const list=fs.readdirSync(d).filter(f=>f.endsWith('.json')).map(f=>{const m=JSON.parse(fs.readFileSync(d+'/'+f));return {id:f.replace('.json',''),departement:m.departement,nom:m.nom,corners:m.corners}});fs.writeFileSync(d+'/index.json',JSON.stringify(list));console.log(list.length+' départements')"
       - uses: actions/upload-pages-artifact@v3
         with: { path: app/dist }
   deploy:

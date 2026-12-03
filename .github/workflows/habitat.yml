@@ -1,0 +1,47 @@
+name: Calculer l'habitat
+on:
+  workflow_dispatch:
+    inputs:
+      departements:
+        description: "Départements (ex. « 19 24 87 » ou « tous »)"
+        default: "19"
+permissions: { contents: write, actions: write }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: '${{ steps.m.outputs.matrix }}' }
+    steps:
+      - id: m
+        run: |
+          deps="${{ github.event.inputs.departements }}"
+          if [ "$deps" = "tous" ]; then
+            deps="01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 2A 2B 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95"
+          fi
+          echo "matrix=$(printf '%s\n' $deps | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: { dep: '${{ fromJson(needs.plan.outputs.matrix) }}' }
+    defaults: { run: { working-directory: pipeline } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', cache: pip, cache-dependency-path: pipeline/requirements.txt }
+      - run: pip install -r requirements.txt
+      - run: python -m champi_pipeline.build_department ${{ matrix.dep }} --out out
+      - name: Publier dans la release « habitat-data »
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view habitat-data >/dev/null 2>&1 || gh release create habitat-data --title "Données d'habitat" --notes "Grilles d'habitat par département (générées automatiquement)." || true
+          gh release upload habitat-data out/habitat/* --clobber
+  publish:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Republier l'appli avec les nouvelles données
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh workflow run pages.yml --repo ${{ github.repository }} --ref main
