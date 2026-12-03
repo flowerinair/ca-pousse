@@ -110,7 +110,7 @@ export class HabitatGrid {
     const slope = this.slope[i];
     const aspect = this.aspect[i];
     return {
-      arbres: cls ? { ...cls.arbres } : {},
+      arbres: this.forest[i] === 0 ? { prairie: 1 } : cls ? { ...cls.arbres } : {},
       roche: ROCKS[this.rock[i]] ?? null,
       ph: null,
       altitude: alt === 65535 ? null : alt,
@@ -122,7 +122,8 @@ export class HabitatGrid {
   }
 
   forestLabel(i: number): string {
-    return this.meta.classes[this.forest[i]]?.label ?? 'Hors forêt';
+    if (this.forest[i] === 0) return 'Hors forêt (prairies, haies, vergers…)';
+    return this.meta.classes[this.forest[i]]?.label ?? 'Forêt';
   }
 }
 

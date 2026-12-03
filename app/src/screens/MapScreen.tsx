@@ -3,7 +3,7 @@ import { loadRules, rulesAt } from '../services/rules';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Chips, GroupChips, Legend, Reasons, ScoreSummary } from '../components/common';
 import MapView from '../components/MapView';
-import { groupById } from '../data/species';
+import { SPECIES, groupById } from '../data/species';
 import { addDays } from '../engine/util';
 import { explainCell } from '../state/around';
 import { useApp } from '../state/AppState';
@@ -24,7 +24,7 @@ export default function MapScreen({ initialDay = 0 }: { initialDay?: number }) {
     if (!tapped || !app.grid || !app.areaWeather) return null;
     const i = app.grid.indexOf(tapped.lat, tapped.lon);
     if (i < 0) return { outside: true as const };
-    if (!app.grid.isForest(i)) return { notForest: true as const };
+    if (!app.grid.isForest(i) && !SPECIES.some((sp) => group.especes.includes(sp.id) && (sp.arbres.prairie ?? 0) > 0)) return { notForest: true as const };
     return { r: explainCell(app.grid, app.areaWeather, group, i, date, app.today) };
   }, [tapped, app.grid, app.areaWeather, group, date, app.today]);
 

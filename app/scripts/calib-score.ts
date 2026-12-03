@@ -50,7 +50,7 @@ for (const line of lines) {
   const hab = habitatAt(o.lat, o.lon);
   const factors: Record<string, [number, number, number]> = {};
   for (const sp of species) {
-    const h = hab.known && !hab.forest ? 0 : habitatFactor(sp, hab.cell).value;
+    const h = habitatFactor(sp, hab.cell).value;
     const s = seasonFactor(sp, o.date, hab.cell.altitude, o.lat).value;
     const w = weatherFactor(sp, computeIndicators(o.weather, i, sp.meteo.pluieDeclencheurMm)).value;
     factors[sp.id] = [round(h), round(s), round(w)];

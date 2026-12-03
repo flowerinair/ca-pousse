@@ -28,6 +28,9 @@ export interface GridLike {
 
 const ROCKS = [null, 'calcaire', 'siliceux', 'mixte'] as const;
 const FLAG_LISIERE = 1;
+const FLAG_IN_DEP = 2;
+/** Habitat of a cell outside forests (meadows, hedges, orchards…): scored only for open-land species. */
+export const OPEN_LAND = { prairie: 1 };
 
 export interface GridScoreInput {
   grid: GridLike;
@@ -41,7 +44,7 @@ export interface GridScoreInput {
   window?: { r0: number; r1: number; c0: number; c1: number };
 }
 
-/** Returns one byte per cell: 0–100 score, or NO_SCORE (255) outside forests. */
+/** Returns one byte per cell: 0–100 score, or NO_SCORE (255) outside forests (open land is scored for meadow species such as the parasol). */
 export function scoreGrid({ grid, species, date, weather, weatherIndex, window }: GridScoreInput): Uint8Array {
   const { width, height } = grid;
   const out = new Uint8Array(width * height).fill(NO_SCORE);
@@ -63,6 +66,7 @@ export function scoreGrid({ grid, species, date, weather, weatherIndex, window }
   const seasonMemo = new Map<number, number[]>();
   const wIdxRow = new Int32Array(width);
 
+  const openLand = species.some((sp) => (sp.arbres.prairie ?? 0) > 0);
   const r0 = Math.max(0, window?.r0 ?? 0);
   const r1 = Math.min(height - 1, window?.r1 ?? height - 1);
   const c0 = Math.max(0, window?.c0 ?? 0);
@@ -74,7 +78,7 @@ export function scoreGrid({ grid, species, date, weather, weatherIndex, window }
     for (let col = c0; col <= c1; col++) {
       const i = row * width + col;
       const cls = grid.forest[i];
-      if (cls === 0) continue;
+      if (cls === 0 && (!openLand || !(grid.flags[i] & FLAG_IN_DEP))) continue;
       const alt = grid.altitude[i];
       const altBucket = alt === 65535 ? 9999 : Math.round(alt / 50);
       const steep = grid.slope[i] !== 255 && grid.slope[i] > 35 ? 1 : 0;
@@ -85,7 +89,7 @@ export function scoreGrid({ grid, species, date, weather, weatherIndex, window }
       let h = habitatMemo.get(hKey);
       if (!h) {
         const cell: HabitatCell = {
-          arbres: grid.classes[cls]?.arbres ?? {},
+          arbres: cls === 0 ? OPEN_LAND : (grid.classes[cls]?.arbres ?? {}),
           roche: ROCKS[rock] ?? null,
           ph: null,
           altitude: altBucket === 9999 ? null : altBucket * 50,

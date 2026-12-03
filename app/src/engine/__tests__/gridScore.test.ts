@@ -95,3 +95,18 @@ describe('geo helpers', () => {
     expect([0, 15, 35, 55, 90].map(scoreClass)).toEqual([0, 1, 2, 3, 4]);
   });
 });
+
+describe('open land (meadow species)', () => {
+  it('scores meadows for the parasol but never for ceps', () => {
+    const g = makeGrid();
+    g.flags.fill(2); // all cells inside the département
+    const weather = [weatherSeries(10)];
+    const parasol = SPECIES.filter((s) => s.id === 'macrolepiota_procera');
+    const meadow = 1 * 4 + 3;
+    const ceps = scoreGrid({ grid: g, species: [edulis], date: TODAY, weather, weatherIndex: () => 0 });
+    const para = scoreGrid({ grid: g, species: parasol, date: TODAY, weather, weatherIndex: () => 0 });
+    expect(ceps[meadow]).toBe(NO_SCORE);
+    expect(para[meadow]).not.toBe(NO_SCORE);
+    expect(para[meadow]).toBeGreaterThan(0);
+  });
+});

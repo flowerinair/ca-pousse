@@ -20,7 +20,7 @@ export const TREE_LABELS: Record<string, string> = {
   feuillus_mixtes: 'feuillus mélangés',
   coniferes_mixtes: 'résineux mélangés',
   lisiere: 'lisière',
-  prairie: 'prairie',
+  prairie: 'terrain découvert (prairies, haies)',
 };
 
 export function habitatFactor(sp: Species, cell: HabitatCell): FactorResult {

@@ -596,7 +596,8 @@
         "peuplier": 0.8,
         "pommier": 0.7,
         "feuillus_mixtes": 0.5,
-        "coniferes_mixtes": 0.3
+        "coniferes_mixtes": 0.3,
+        "prairie": 0.4
       },
       "sol": {
         "calcaire": 1,
