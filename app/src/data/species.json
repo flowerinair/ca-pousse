@@ -1,0 +1,831 @@
+{
+  "version": 1,
+  "statut": "BROUILLON — règles empiriques de départ, À FAIRE RELIRE PAR UN MYCOLOGUE avant toute diffusion",
+  "aide": {
+    "saison": "Jours de l'année (1 = 1er janvier). debut/fin = première/dernière pousse possible ; picDebut/picFin = meilleure période. Valeurs pour 200 m d'altitude.",
+    "decalageAltitude": "Jours de retard (printemps) ou d'avance (automne) par tranche de 100 m au-dessus de 200 m.",
+    "arbres": "Codes d'essences du pipeline (voir pipeline/champi_pipeline/essences.py). Poids 0 à 1.",
+    "sol": "Affinité 0 à 1 pour un sol calcaire / siliceux.",
+    "meteo.pluieDeclencheurMm": "Pluie sur 2 jours consécutifs considérée comme une « bonne pluie ».",
+    "meteo.delaiPousseJours": "Nombre de jours après une bonne pluie où la pousse est attendue [min, max].",
+    "meteo.pluie30jIdealMm": "Cumul de pluie sur 30 jours au-delà duquel le sol est bien humide.",
+    "meteo.tempSol": "Température du sol (°C) : [min, optimum bas, optimum haut, max]."
+  },
+  "groupes": [
+    {
+      "id": "cepes",
+      "nom": "Cèpes",
+      "especes": [
+        "boletus_edulis",
+        "boletus_aereus",
+        "boletus_pinophilus",
+        "boletus_reticulatus"
+      ],
+      "phrase": "les cèpes"
+    },
+    {
+      "id": "girolle",
+      "nom": "Girolle",
+      "especes": [
+        "cantharellus_cibarius"
+      ],
+      "phrase": "les girolles"
+    },
+    {
+      "id": "chanterelle_tube",
+      "nom": "Chanterelle en tube",
+      "especes": [
+        "craterellus_tubaeformis"
+      ],
+      "phrase": "les chanterelles en tube"
+    },
+    {
+      "id": "trompette",
+      "nom": "Trompette de la mort",
+      "especes": [
+        "craterellus_cornucopioides"
+      ],
+      "phrase": "les trompettes de la mort"
+    },
+    {
+      "id": "pied_mouton",
+      "nom": "Pied-de-mouton",
+      "especes": [
+        "hydnum_repandum"
+      ],
+      "phrase": "les pieds-de-mouton"
+    },
+    {
+      "id": "morilles",
+      "nom": "Morilles",
+      "especes": [
+        "morchella_spp"
+      ],
+      "phrase": "les morilles"
+    },
+    {
+      "id": "lactaires",
+      "nom": "Lactaires (délicieux, sanguin)",
+      "especes": [
+        "lactarius_deliciosus",
+        "lactarius_sanguifluus"
+      ],
+      "phrase": "les lactaires"
+    },
+    {
+      "id": "coulemelle",
+      "nom": "Coulemelle",
+      "especes": [
+        "macrolepiota_procera"
+      ],
+      "phrase": "les coulemelles"
+    }
+  ],
+  "especes": [
+    {
+      "id": "boletus_edulis",
+      "nom": "Cèpe de Bordeaux",
+      "scientifique": "Boletus edulis",
+      "groupe": "cepes",
+      "saison": {
+        "debut": 213,
+        "picDebut": 250,
+        "picFin": 300,
+        "fin": 325,
+        "decalageAltitude": 3
+      },
+      "altitude": {
+        "min": 0,
+        "optMin": 200,
+        "optMax": 1600,
+        "max": 2100
+      },
+      "arbres": {
+        "epicea": 1,
+        "hetre": 0.9,
+        "chene": 0.9,
+        "chataignier": 0.9,
+        "sapin": 0.8,
+        "pin": 0.7,
+        "bouleau": 0.7,
+        "douglas": 0.4,
+        "charme": 0.4,
+        "feuillus_mixtes": 0.6,
+        "coniferes_mixtes": 0.6
+      },
+      "sol": {
+        "calcaire": 0.5,
+        "siliceux": 1,
+        "phMin": 4,
+        "phMax": 7
+      },
+      "meteo": {
+        "pluieDeclencheurMm": 20,
+        "delaiPousseJours": [
+          8,
+          16
+        ],
+        "pluie30jIdealMm": 70,
+        "tempSol": [
+          8,
+          12,
+          17,
+          22
+        ],
+        "ventMaxKmh": 35
+      },
+      "conditionsFavorables": "Après une bonne pluie d'orage ou une série de pluies, quand le sol reste humide et tiède. Lisières, chemins forestiers, mousses.",
+      "confusions": [
+        {
+          "nom": "Bolet de Satan",
+          "scientifique": "Rubroboletus satanas",
+          "danger": "toxique",
+          "indice": "Pied rouge en réseau, chair qui bleuit, odeur désagréable."
+        },
+        {
+          "nom": "Bolet amer (bolet fiel)",
+          "scientifique": "Tylopilus felleus",
+          "danger": "immangeable",
+          "indice": "Pores rosés, réseau sombre sur le pied, goût très amer."
+        }
+      ]
+    },
+    {
+      "id": "boletus_aereus",
+      "nom": "Cèpe tête-de-nègre (cèpe bronzé)",
+      "scientifique": "Boletus aereus",
+      "groupe": "cepes",
+      "saison": {
+        "debut": 182,
+        "picDebut": 230,
+        "picFin": 285,
+        "fin": 310,
+        "decalageAltitude": 3
+      },
+      "altitude": {
+        "min": 0,
+        "optMin": 0,
+        "optMax": 700,
+        "max": 1100
+      },
+      "arbres": {
+        "chene": 1,
+        "chataignier": 1,
+        "hetre": 0.5,
+        "feuillus_mixtes": 0.6
+      },
+      "sol": {
+        "calcaire": 0.3,
+        "siliceux": 1,
+        "phMin": 4,
+        "phMax": 6.8
+      },
+      "meteo": {
+        "pluieDeclencheurMm": 20,
+        "delaiPousseJours": [
+          7,
+          14
+        ],
+        "pluie30jIdealMm": 60,
+        "tempSol": [
+          12,
+          16,
+          21,
+          26
+        ],
+        "ventMaxKmh": 35
+      },
+      "conditionsFavorables": "Espèce de chaleur : chênaies et châtaigneraies claires, après des orages d'été ou de début d'automne.",
+      "confusions": [
+        {
+          "nom": "Bolet de Satan",
+          "scientifique": "Rubroboletus satanas",
+          "danger": "toxique",
+          "indice": "Pied rouge en réseau, chair qui bleuit."
+        },
+        {
+          "nom": "Bolet amer (bolet fiel)",
+          "scientifique": "Tylopilus felleus",
+          "danger": "immangeable",
+          "indice": "Pores rosés, goût très amer."
+        }
+      ]
+    },
+    {
+      "id": "boletus_pinophilus",
+      "nom": "Cèpe des pins",
+      "scientifique": "Boletus pinophilus",
+      "groupe": "cepes",
+      "saison": {
+        "debut": 160,
+        "picDebut": 240,
+        "picFin": 295,
+        "fin": 320,
+        "decalageAltitude": 3
+      },
+      "altitude": {
+        "min": 0,
+        "optMin": 300,
+        "optMax": 1800,
+        "max": 2200
+      },
+      "arbres": {
+        "pin": 1,
+        "epicea": 0.8,
+        "sapin": 0.6,
+        "coniferes_mixtes": 0.8,
+        "hetre": 0.3
+      },
+      "sol": {
+        "calcaire": 0.2,
+        "siliceux": 1,
+        "phMin": 3.8,
+        "phMax": 6.5
+      },
+      "meteo": {
+        "pluieDeclencheurMm": 20,
+        "delaiPousseJours": [
+          8,
+          16
+        ],
+        "pluie30jIdealMm": 70,
+        "tempSol": [
+          8,
+          11,
+          16,
+          21
+        ],
+        "ventMaxKmh": 35
+      },
+      "conditionsFavorables": "Pinèdes et pessières sur sol acide (sable, granite, grès), souvent dans la mousse ou les myrtilles.",
+      "confusions": [
+        {
+          "nom": "Bolet amer (bolet fiel)",
+          "scientifique": "Tylopilus felleus",
+          "danger": "immangeable",
+          "indice": "Pores rosés, goût très amer."
+        }
+      ]
+    },
+    {
+      "id": "boletus_reticulatus",
+      "nom": "Cèpe d'été (cèpe réticulé)",
+      "scientifique": "Boletus reticulatus",
+      "groupe": "cepes",
+      "saison": {
+        "debut": 135,
+        "picDebut": 165,
+        "picFin": 240,
+        "fin": 280,
+        "decalageAltitude": 3
+      },
+      "altitude": {
+        "min": 0,
+        "optMin": 0,
+        "optMax": 1000,
+        "max": 1400
+      },
+      "arbres": {
+        "chene": 1,
+        "hetre": 0.9,
+        "chataignier": 0.9,
+        "charme": 0.7,
+        "tilleul": 0.6,
+        "feuillus_mixtes": 0.7
+      },
+      "sol": {
+        "calcaire": 0.7,
+        "siliceux": 0.9,
+        "phMin": 4.5,
+        "phMax": 7.5
+      },
+      "meteo": {
+        "pluieDeclencheurMm": 20,
+        "delaiPousseJours": [
+          6,
+          12
+        ],
+        "pluie30jIdealMm": 60,
+        "tempSol": [
+          12,
+          15,
+          20,
+          25
+        ],
+        "ventMaxKmh": 35
+      },
+      "conditionsFavorables": "Premier cèpe de la saison : feuillus, après les orages chauds de fin de printemps et d'été.",
+      "confusions": [
+        {
+          "nom": "Bolet de Satan",
+          "scientifique": "Rubroboletus satanas",
+          "danger": "toxique",
+          "indice": "Pied rouge en réseau, chair qui bleuit."
+        },
+        {
+          "nom": "Bolet amer (bolet fiel)",
+          "scientifique": "Tylopilus felleus",
+          "danger": "immangeable",
+          "indice": "Pores rosés, goût très amer."
+        }
+      ]
+    },
+    {
+      "id": "cantharellus_cibarius",
+      "nom": "Girolle",
+      "scientifique": "Cantharellus cibarius",
+      "groupe": "girolle",
+      "saison": {
+        "debut": 160,
+        "picDebut": 195,
+        "picFin": 285,
+        "fin": 320,
+        "decalageAltitude": 3
+      },
+      "altitude": {
+        "min": 0,
+        "optMin": 100,
+        "optMax": 1400,
+        "max": 1900
+      },
+      "arbres": {
+        "chene": 1,
+        "hetre": 1,
+        "chataignier": 0.9,
+        "epicea": 0.8,
+        "pin": 0.7,
+        "bouleau": 0.7,
+        "charme": 0.6,
+        "sapin": 0.6,
+        "feuillus_mixtes": 0.8,
+        "coniferes_mixtes": 0.6
+      },
+      "sol": {
+        "calcaire": 0.4,
+        "siliceux": 1,
+        "phMin": 4,
+        "phMax": 6.8
+      },
+      "meteo": {
+        "pluieDeclencheurMm": 15,
+        "delaiPousseJours": [
+          6,
+          14
+        ],
+        "pluie30jIdealMm": 60,
+        "tempSol": [
+          10,
+          13,
+          19,
+          24
+        ],
+        "ventMaxKmh": 40
+      },
+      "conditionsFavorables": "Sols acides et moussus, talus et bords de chemins forestiers ; pousse longtemps après des pluies régulières.",
+      "confusions": [
+        {
+          "nom": "Clitocybe de l'olivier",
+          "scientifique": "Omphalotus olearius",
+          "danger": "toxique",
+          "indice": "Pousse en touffes sur bois ou souches, vraies lames serrées, orange vif."
+        },
+        {
+          "nom": "Fausse girolle",
+          "scientifique": "Hygrophoropsis aurantiaca",
+          "danger": "indigeste",
+          "indice": "Lames fines et serrées, orange, souvent sous conifères."
+        }
+      ]
+    },
+    {
+      "id": "craterellus_tubaeformis",
+      "nom": "Chanterelle en tube",
+      "scientifique": "Craterellus tubaeformis",
+      "groupe": "chanterelle_tube",
+      "saison": {
+        "debut": 245,
+        "picDebut": 280,
+        "picFin": 340,
+        "fin": 15,
+        "decalageAltitude": 3
+      },
+      "altitude": {
+        "min": 0,
+        "optMin": 200,
+        "optMax": 1500,
+        "max": 1900
+      },
+      "arbres": {
+        "epicea": 1,
+        "sapin": 1,
+        "hetre": 0.7,
+        "pin": 0.6,
+        "douglas": 0.5,
+        "coniferes_mixtes": 0.9,
+        "feuillus_mixtes": 0.5
+      },
+      "sol": {
+        "calcaire": 0.3,
+        "siliceux": 1,
+        "phMin": 3.5,
+        "phMax": 6
+      },
+      "meteo": {
+        "pluieDeclencheurMm": 15,
+        "delaiPousseJours": [
+          7,
+          18
+        ],
+        "pluie30jIdealMm": 80,
+        "tempSol": [
+          3,
+          6,
+          12,
+          17
+        ],
+        "ventMaxKmh": 45
+      },
+      "conditionsFavorables": "Sous-bois humides et moussus, souvent près du bois pourri ; supporte les premières gelées légères.",
+      "confusions": [
+        {
+          "nom": "Cortinaires (dont cortinaire couleur de rocou)",
+          "scientifique": "Cortinarius spp.",
+          "danger": "mortel",
+          "indice": "Vraies lames rouille-brun, voile en toile d'araignée chez les jeunes. Atteinte rénale retardée."
+        }
+      ]
+    },
+    {
+      "id": "craterellus_cornucopioides",
+      "nom": "Trompette de la mort",
+      "scientifique": "Craterellus cornucopioides",
+      "groupe": "trompette",
+      "saison": {
+        "debut": 213,
+        "picDebut": 250,
+        "picFin": 305,
+        "fin": 335,
+        "decalageAltitude": 3
+      },
+      "altitude": {
+        "min": 0,
+        "optMin": 100,
+        "optMax": 1200,
+        "max": 1600
+      },
+      "arbres": {
+        "hetre": 1,
+        "chene": 0.9,
+        "charme": 0.8,
+        "chataignier": 0.6,
+        "feuillus_mixtes": 0.8,
+        "sapin": 0.3
+      },
+      "sol": {
+        "calcaire": 0.9,
+        "siliceux": 0.7,
+        "phMin": 5,
+        "phMax": 8
+      },
+      "meteo": {
+        "pluieDeclencheurMm": 20,
+        "delaiPousseJours": [
+          8,
+          18
+        ],
+        "pluie30jIdealMm": 80,
+        "tempSol": [
+          7,
+          10,
+          16,
+          21
+        ],
+        "ventMaxKmh": 40
+      },
+      "conditionsFavorables": "Hêtraies et chênaies sur sol argileux frais, dans les feuilles mortes, en troupes ; aime les automnes pluvieux.",
+      "confusions": [
+        {
+          "nom": "Aucune confusion mortelle fréquente connue",
+          "scientifique": "",
+          "danger": "à vérifier",
+          "indice": "Forme en trompette sans lames. Toute récolte doit quand même être vérifiée."
+        }
+      ]
+    },
+    {
+      "id": "hydnum_repandum",
+      "nom": "Pied-de-mouton",
+      "scientifique": "Hydnum repandum",
+      "groupe": "pied_mouton",
+      "saison": {
+        "debut": 213,
+        "picDebut": 260,
+        "picFin": 320,
+        "fin": 350,
+        "decalageAltitude": 3
+      },
+      "altitude": {
+        "min": 0,
+        "optMin": 100,
+        "optMax": 1500,
+        "max": 1900
+      },
+      "arbres": {
+        "hetre": 1,
+        "chene": 0.9,
+        "epicea": 0.8,
+        "sapin": 0.8,
+        "charme": 0.7,
+        "chataignier": 0.6,
+        "pin": 0.5,
+        "feuillus_mixtes": 0.8,
+        "coniferes_mixtes": 0.7
+      },
+      "sol": {
+        "calcaire": 0.9,
+        "siliceux": 0.8,
+        "phMin": 4.5,
+        "phMax": 8
+      },
+      "meteo": {
+        "pluieDeclencheurMm": 15,
+        "delaiPousseJours": [
+          8,
+          18
+        ],
+        "pluie30jIdealMm": 70,
+        "tempSol": [
+          5,
+          9,
+          16,
+          21
+        ],
+        "ventMaxKmh": 45
+      },
+      "conditionsFavorables": "Feuillus et conifères, souvent en ronds ou en lignes ; tardif, tolère le froid de fin d'automne.",
+      "confusions": [
+        {
+          "nom": "Hydnes amers ou coriaces",
+          "scientifique": "Sarcodon spp., Hydnellum spp.",
+          "danger": "immangeable",
+          "indice": "Chair dure ou goût amer. Vérifier les aiguillons sous le chapeau."
+        }
+      ]
+    },
+    {
+      "id": "morchella_spp",
+      "nom": "Morilles",
+      "scientifique": "Morchella spp.",
+      "groupe": "morilles",
+      "saison": {
+        "debut": 60,
+        "picDebut": 85,
+        "picFin": 125,
+        "fin": 160,
+        "decalageAltitude": -4
+      },
+      "altitude": {
+        "min": 0,
+        "optMin": 0,
+        "optMax": 1200,
+        "max": 1800
+      },
+      "arbres": {
+        "frene": 1,
+        "orme": 1,
+        "peuplier": 0.8,
+        "pommier": 0.7,
+        "feuillus_mixtes": 0.5,
+        "coniferes_mixtes": 0.3
+      },
+      "sol": {
+        "calcaire": 1,
+        "siliceux": 0.4,
+        "phMin": 6,
+        "phMax": 8.5
+      },
+      "meteo": {
+        "pluieDeclencheurMm": 10,
+        "delaiPousseJours": [
+          5,
+          12
+        ],
+        "pluie30jIdealMm": 50,
+        "tempSol": [
+          5,
+          8,
+          13,
+          17
+        ],
+        "ventMaxKmh": 45
+      },
+      "conditionsFavorables": "Printemps : sols calcaires remués, bords de rivière, frênes et ormes, parfois anciennes zones brûlées ; quand le sol passe 8 °C après une pluie douce.",
+      "confusions": [
+        {
+          "nom": "Gyromitre",
+          "scientifique": "Gyromitra esculenta",
+          "danger": "mortel",
+          "indice": "Chapeau en forme de cervelle (plis, pas d'alvéoles), intérieur cloisonné et non creux."
+        },
+        {
+          "nom": "Verpe de Bohème",
+          "scientifique": "Verpa bohemica",
+          "danger": "toxique",
+          "indice": "Chapeau libre, simplement posé sur le pied, pied rempli de coton."
+        }
+      ],
+      "avertissementSpecifique": "Les morilles sont toxiques crues ou mal cuites."
+    },
+    {
+      "id": "lactarius_deliciosus",
+      "nom": "Lactaire délicieux",
+      "scientifique": "Lactarius deliciosus",
+      "groupe": "lactaires",
+      "saison": {
+        "debut": 220,
+        "picDebut": 265,
+        "picFin": 315,
+        "fin": 340,
+        "decalageAltitude": 3
+      },
+      "altitude": {
+        "min": 0,
+        "optMin": 0,
+        "optMax": 1400,
+        "max": 1900
+      },
+      "arbres": {
+        "pin": 1,
+        "coniferes_mixtes": 0.6
+      },
+      "sol": {
+        "calcaire": 1,
+        "siliceux": 0.6,
+        "phMin": 5.5,
+        "phMax": 8.5
+      },
+      "meteo": {
+        "pluieDeclencheurMm": 15,
+        "delaiPousseJours": [
+          7,
+          14
+        ],
+        "pluie30jIdealMm": 60,
+        "tempSol": [
+          8,
+          11,
+          17,
+          22
+        ],
+        "ventMaxKmh": 40
+      },
+      "conditionsFavorables": "Jeunes pinèdes, pelouses et bords de pinèdes sur sol calcaire, dans l'herbe.",
+      "confusions": [
+        {
+          "nom": "Lactaire à toison",
+          "scientifique": "Lactarius torminosus",
+          "danger": "toxique",
+          "indice": "Lait blanc (pas orange), marge du chapeau poilue, sous bouleaux."
+        },
+        {
+          "nom": "Autres lactaires à lait blanc",
+          "scientifique": "Lactarius spp.",
+          "danger": "toxique",
+          "indice": "Tout lactaire dont le lait n'est pas orange ou rouge vineux."
+        }
+      ]
+    },
+    {
+      "id": "lactarius_sanguifluus",
+      "nom": "Lactaire sanguin",
+      "scientifique": "Lactarius sanguifluus",
+      "groupe": "lactaires",
+      "saison": {
+        "debut": 245,
+        "picDebut": 275,
+        "picFin": 320,
+        "fin": 345,
+        "decalageAltitude": 3
+      },
+      "altitude": {
+        "min": 0,
+        "optMin": 0,
+        "optMax": 900,
+        "max": 1400
+      },
+      "arbres": {
+        "pin": 1,
+        "coniferes_mixtes": 0.5
+      },
+      "sol": {
+        "calcaire": 1,
+        "siliceux": 0.4,
+        "phMin": 6,
+        "phMax": 8.5
+      },
+      "meteo": {
+        "pluieDeclencheurMm": 15,
+        "delaiPousseJours": [
+          7,
+          14
+        ],
+        "pluie30jIdealMm": 50,
+        "tempSol": [
+          10,
+          13,
+          19,
+          23
+        ],
+        "ventMaxKmh": 40
+      },
+      "conditionsFavorables": "Pinèdes chaudes sur calcaire, surtout dans le sud ; après les pluies d'automne.",
+      "confusions": [
+        {
+          "nom": "Lactaire à toison",
+          "scientifique": "Lactarius torminosus",
+          "danger": "toxique",
+          "indice": "Lait blanc, marge poilue."
+        },
+        {
+          "nom": "Autres lactaires à lait blanc",
+          "scientifique": "Lactarius spp.",
+          "danger": "toxique",
+          "indice": "Tout lactaire dont le lait n'est pas orange ou rouge vineux."
+        }
+      ]
+    },
+    {
+      "id": "macrolepiota_procera",
+      "nom": "Coulemelle",
+      "scientifique": "Macrolepiota procera",
+      "groupe": "coulemelle",
+      "saison": {
+        "debut": 182,
+        "picDebut": 225,
+        "picFin": 290,
+        "fin": 320,
+        "decalageAltitude": 3
+      },
+      "altitude": {
+        "min": 0,
+        "optMin": 0,
+        "optMax": 1300,
+        "max": 1800
+      },
+      "arbres": {
+        "lisiere": 1,
+        "prairie": 0.8,
+        "chene": 0.6,
+        "chataignier": 0.6,
+        "pin": 0.5,
+        "feuillus_mixtes": 0.6,
+        "coniferes_mixtes": 0.4
+      },
+      "sol": {
+        "calcaire": 0.8,
+        "siliceux": 0.9,
+        "phMin": 4.5,
+        "phMax": 8
+      },
+      "meteo": {
+        "pluieDeclencheurMm": 15,
+        "delaiPousseJours": [
+          6,
+          12
+        ],
+        "pluie30jIdealMm": 50,
+        "tempSol": [
+          11,
+          14,
+          20,
+          25
+        ],
+        "ventMaxKmh": 45
+      },
+      "conditionsFavorables": "Lisières, clairières, prairies et bois clairs, souvent en ligne le long des haies.",
+      "confusions": [
+        {
+          "nom": "Petites lépiotes",
+          "scientifique": "Lepiota spp. (ex. L. brunneoincarnata)",
+          "danger": "mortel",
+          "indice": "Chapeau de moins de 10 cm, pied sans chiné. Ne jamais cueillir une « petite coulemelle »."
+        },
+        {
+          "nom": "Amanite panthère",
+          "scientifique": "Amanita pantherina",
+          "danger": "toxique",
+          "indice": "Volve à la base du pied, anneau fixe, verrues blanches sur le chapeau."
+        },
+        {
+          "nom": "Chlorophylle (lépiote à lames vertes)",
+          "scientifique": "Chlorophyllum spp.",
+          "danger": "toxique",
+          "indice": "Pied lisse sans chiné, chair qui rougit."
+        }
+      ]
+    }
+  ],
+  "messageSecurite": "Ne consommez jamais un champignon sans certitude absolue. Faites vérifier votre récolte par un pharmacien ou une association mycologique. En cas de symptômes : 15, 112 ou centre antipoison.",
+  "messageLegal": "Les champignons appartiennent au propriétaire du terrain. Vérifiez les règles locales (quantités autorisées, accès aux massifs en période de risque incendie).",
+  "messageEstimation": "Le score est une estimation à partir de la météo et de cartes, pas une garantie de trouver des champignons."
+}

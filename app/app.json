@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Ça Pousse !",
+    "slug": "ca-pousse",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "Ça Pousse !",
+      "shortName": "Ça Pousse",
+      "lang": "fr",
+      "themeColor": "#2e7d32",
+      "backgroundColor": "#fbfaf6",
+      "display": "standalone",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Ça Pousse utilise votre position pour afficher les coins favorables autour de vous."
+        }
+      ]
+    ]
+  }
+}

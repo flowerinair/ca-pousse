@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.expo/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+app/public/maplibre-gl-worker.mjs
+pipeline/data/
+pipeline/out/
