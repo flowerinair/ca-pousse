@@ -60,7 +60,7 @@ jobs:
       - name: Évaluation et calibration
         working-directory: pipeline
         run: python -m champi_pipeline.calibrate_fit ../calib/scored.jsonl --stats ../calib/fetch_stats.json --report ../calib/MODEL_REPORT.md --calibration ../calib/calibration.json
-      - run: cat calib/MODEL_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+      - run: cat calib/MODEL_REPORT.md | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: calib-report
