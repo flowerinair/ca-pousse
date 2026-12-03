@@ -63,9 +63,15 @@ def get(url, **kw) -> requests.Response:
 def departement_outline(dep: str):
     import geopandas as gpd
 
-    r = get(f"https://geo.api.gouv.fr/departements/{dep}", params={"format": "geojson", "geometry": "contour"})
-    gdf = gpd.GeoDataFrame.from_features([r.json()] if r.json().get("type") == "Feature" else r.json()["features"], crs="EPSG:4326")
-    return gdf
+    r = get(f"https://geo.api.gouv.fr/departements/{dep}/communes", params={"format": "geojson", "geometry": "contour", "fields": "nom,code"})
+    j = r.json()
+    feats = j["features"] if isinstance(j, dict) and "features" in j else j if isinstance(j, list) else [j]
+    feats = [f if f.get("type") == "Feature" else {"type": "Feature", "properties": {}, "geometry": f.get("contour")} for f in feats]
+    communes = gpd.GeoDataFrame.from_features(feats, crs="EPSG:4326")
+    log(f"  outline from {len(communes)} communes")
+    info = get(f"https://geo.api.gouv.fr/departements/{dep}").json()
+    outline = gpd.GeoDataFrame({"nom": [info.get("nom", dep)]}, geometry=[communes.union_all().buffer(0)], crs="EPSG:4326")
+    return outline
 
 
 # --- WFS ------------------------------------------------------------------------------------------
