@@ -53,6 +53,13 @@ python -m champi_pipeline.check_sources   # un vrai appel à chaque source de do
 2. Bouton **Partager** (carré avec une flèche) → **Sur l'écran d'accueil** → **Ajouter**.
 3. Ouvrir l'icône « Ça Pousse » et accepter la localisation.
 
+## Installer sur Android
+1. Ouvrir le lien de l'appli dans **Chrome**.
+2. Toucher le bouton **📲 Installer l'appli** en haut de l'accueil (ou menu ⋮ → **Installer l'application** / **Ajouter à l'écran d'accueil**).
+3. Ouvrir l'icône « Ça Pousse » et accepter la localisation.
+
+Le rappel du jeudi s'ajoute dans **Google Agenda** sur Android, et dans **Calendrier** sur iPhone.
+
 La publication est automatique (GitHub Pages) à chaque modification de la branche `main`.
 
 ## Aucun secret

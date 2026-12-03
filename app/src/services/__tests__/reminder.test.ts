@@ -20,3 +20,12 @@ describe('alertes « ça pousse »', () => {
     ]);
   });
 });
+
+import { googleCalendarUrl } from '../reminder';
+describe('rappel Android', () => {
+  it('Google Agenda link, weekly on Thursday', () => {
+    const u = new URL(googleCalendarUrl('https://x.test/', new Date('2026-12-03T10:00:00Z')));
+    expect(u.searchParams.get('dates')).toBe('20261210T190000/20261210T191000');
+    expect(u.searchParams.get('recur')).toBe('RRULE:FREQ=WEEKLY;BYDAY=TH');
+  });
+});

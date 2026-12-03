@@ -3,7 +3,9 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { Button, Reasons, ScoreSummary, WeekBars } from '../components/common';
 import { groupById, speciesFile } from '../data/species';
 import { scoreLabel, summarySentence } from '../engine/score';
-import { alertsFrom, downloadIcs, weeklyReminderIcs } from '../services/reminder';
+import { alertsFrom, downloadIcs, googleCalendarUrl, isAndroid, weeklyReminderIcs } from '../services/reminder';
+import { openUrl } from '../components/common';
+import InstallHint from '../components/InstallHint';
 import { aroundWeek } from '../state/around';
 import { learningSentence, useFinds } from '../state/learning';
 import type { Find } from '../services/journal';
@@ -53,6 +55,7 @@ export default function HomeScreen({ onOpenMap }: { onOpenMap: (groupId: string,
       <Text style={ui.title} accessibilityRole="header">
         Ça pousse ?
       </Text>
+      <InstallHint />
       {!app.online && <Text style={ui.warnText}>Hors réseau : scores calculés avec la dernière météo enregistrée.</Text>}
       {!hasPlace && <Text style={ui.text}>Indiquez où vous êtes pour voir les chances de pousse dans les forêts autour de vous (5 km).</Text>}
       <Button title={hasPlace ? '📍 Actualiser ma position' : '📍 Autour de moi'} ghost={!!hasPlace} onPress={app.locate} testID="locate" />
@@ -77,7 +80,7 @@ export default function HomeScreen({ onOpenMap }: { onOpenMap: (groupId: string,
         <View style={ui.card}>
           <Text style={ui.text}>Rappel chaque jeudi à 19 h pour préparer le week-end</Text>
           <Text style={ui.small}>Ajouté au calendrier du téléphone. Rien n’est envoyé.</Text>
-          <Button title="📅 Ajouter le rappel au calendrier" ghost onPress={() => downloadIcs(weeklyReminderIcs(document.baseURI))} testID="reminder" />
+          <Button title="📅 Ajouter le rappel au calendrier" ghost onPress={() => (isAndroid() ? openUrl(googleCalendarUrl(document.baseURI)) : downloadIcs(weeklyReminderIcs(document.baseURI)))} testID="reminder" />
         </View>
       )}
       <View style={ui.warn}>

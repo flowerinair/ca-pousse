@@ -49,3 +49,23 @@ export function downloadIcs(ics: string, filename = 'rappel-ca-pousse.ics'): voi
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
+
+export function isAndroid(): boolean {
+  return typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
+}
+
+/** Google Agenda link (Android cannot open .ics files directly). Weekly, Thursday 19:00 Paris. */
+export function googleCalendarUrl(appUrl: string, now = new Date()): string {
+  const d = new Date(now);
+  d.setUTCDate(d.getUTCDate() + ((4 - d.getUTCDay() + 7) % 7 || 7));
+  const day = d.toISOString().slice(0, 10).replace(/-/g, '');
+  const p = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: 'Ça pousse ? Regarder le bulletin du week-end',
+    dates: `${day}T190000/${day}T191000`,
+    ctz: 'Europe/Paris',
+    recur: 'RRULE:FREQ=WEEKLY;BYDAY=TH',
+    details: `Ouvrir l'appli : ${appUrl}`,
+  });
+  return `https://calendar.google.com/calendar/render?${p.toString()}`;
+}
