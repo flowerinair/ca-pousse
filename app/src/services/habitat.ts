@@ -142,6 +142,11 @@ function dataUrl(path: string): string {
   return new URL(`data/habitat/${path}`, base).href;
 }
 
+/** Files to keep for offline use of a département. */
+export function habitatUrls(id: string): string[] {
+  return [dataUrl('index.json'), dataUrl(`${id}.json`), dataUrl(`${id}.bin.gz`)];
+}
+
 async function gunzip(buf: ArrayBuffer): Promise<ArrayBuffer> {
   const bytes = new Uint8Array(buf);
   // Already decompressed by the server (Content-Encoding) → no gzip magic number.

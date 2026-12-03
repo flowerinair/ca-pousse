@@ -9,6 +9,7 @@ import { useApp } from '../state/AppState';
 import { useGridScores } from '../state/useScores';
 import type { LatLon } from '../services/openMeteo';
 import { C, dayShort, ui } from '../ui/theme';
+import OfflineZone from './OfflineZone';
 
 export default function MapScreen({ initialDay = 0 }: { initialDay?: number }) {
   const app = useApp();
@@ -63,6 +64,7 @@ export default function MapScreen({ initialDay = 0 }: { initialDay?: number }) {
       )}
       {explanation && 'notForest' in explanation && <Text style={ui.muted}>Ici, pas de forêt cartographiée (ou coupe récente).</Text>}
       {!tapped && res && <Text style={ui.muted}>Touchez une zone colorée pour comprendre son score.</Text>}
+      <OfflineZone />
       <Text style={ui.small}>Météo : Open-Meteo.com (CC BY 4.0) · Forêts, relief : © IGN · Géologie : © BRGM</Text>
     </View>
   );

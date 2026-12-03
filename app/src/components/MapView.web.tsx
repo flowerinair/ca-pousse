@@ -2,11 +2,9 @@ import type { Feature, FeatureCollection, LineString, Point, Polygon } from 'geo
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef } from 'react';
+import { IGN_PLAN } from '../services/offlineZone';
 import type { MapViewProps } from './MapView.types';
 
-/** IGN « Plan IGN v2 » topographic tiles from the Géoplateforme (Licence Ouverte 2.0, no key). */
-const IGN_PLAN =
-  'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png';
 
 const STYLE: maplibregl.StyleSpecification = {
   version: 8,
